@@ -17,25 +17,13 @@ An agent skill for upgrading Laravel applications one major version at a time.
 
 ## Installation
 
-### Option 1: Copy the skill directory
-
-```bash
-cp -r .claude/skills/laravel-upgrade /path/to/your-project/.claude/skills/
-```
-
-### Option 2: Unzip the .skill package
-
-```bash
-unzip laravel-upgrade.skill -d /path/to/your-project/.claude/skills/
-```
-
-## Usage
-
-run:
+### Install via skills cli
 
 ```bash
 npx skills add 1weiho/laravel-upgrade-skill
 ```
+
+## Usage
 
 The skill will:
 
