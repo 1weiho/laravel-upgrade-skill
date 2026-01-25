@@ -31,10 +31,10 @@ unzip laravel-upgrade.skill -d /path/to/your-project/.claude/skills/
 
 ## Usage
 
-In Claude Code, run:
+run:
 
-```
-/laravel-upgrade
+```bash
+npx skills add 1weiho/laravel-upgrade-skill
 ```
 
 The skill will:
