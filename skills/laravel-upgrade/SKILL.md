@@ -1,11 +1,11 @@
 ---
 name: laravel-upgrade
-description: Upgrade Laravel applications one major version at a time (9→10, 10→11, 11→12). Use when user wants to upgrade their Laravel framework version. Auto-detects current version from composer.json, identifies breaking changes, and applies necessary code fixes.
+description: Upgrade Laravel applications one major version at a time (9→10, 10→11, 11→12, 12→13). Use when user wants to upgrade their Laravel framework version. Auto-detects current version from composer.json, identifies breaking changes, and applies necessary code fixes.
 ---
 
 # Laravel Upgrade
 
-Upgrade Laravel applications one major version at a time. Supports: 9→10, 10→11, 11→12.
+Upgrade Laravel applications one major version at a time. Supports: 9→10, 10→11, 11→12, 12→13.
 
 ## Workflow
 
@@ -14,10 +14,10 @@ Upgrade Laravel applications one major version at a time. Supports: 9→10, 10�
 Read `composer.json` and find the `laravel/framework` version constraint:
 
 ```php
-// Example: "laravel/framework": "^10.0" means Laravel 10.x
+// Example: "laravel/framework": "^12.0" means Laravel 12.x
 ```
 
-Determine target version (current + 1). If already on Laravel 12, inform user they're on the latest supported version.
+Determine target version (current + 1). If already on Laravel 13, inform user they're on the latest supported version.
 
 ### 2. Load Upgrade Guide
 
@@ -28,6 +28,7 @@ Based on detected versions, read the appropriate reference file:
 | 9.x | 10.x | [references/from-9-to-10.md](references/from-9-to-10.md) |
 | 10.x | 11.x | [references/from-10-to-11.md](references/from-10-to-11.md) |
 | 11.x | 12.x | [references/from-11-to-12.md](references/from-11-to-12.md) |
+| 12.x | 13.x | [references/from-12-to-13.md](references/from-12-to-13.md) |
 
 ### 3. Scan and Fix
 
@@ -36,6 +37,7 @@ For each breaking change in the guide, scan the codebase and apply fixes:
 **High Impact** (always check):
 - `composer.json` dependency versions
 - PHP version requirements
+- Request Forgery Protection (`VerifyCsrfToken`/`ValidateCsrfToken` → `PreventRequestForgery`)
 - Database migrations using deprecated methods
 
 **Medium Impact** (check relevant files):
@@ -43,10 +45,15 @@ For each breaking change in the guide, scan the codebase and apply fixes:
 - Database expressions with `(string)` casting (9→10)
 - Column modification migrations missing attributes (10→11)
 - `HasUuids` trait behavior change (11→12)
+- Cache `serializable_classes` configuration (12→13)
+- `upsert` calls with empty `uniqueBy` (12→13)
 
 **Low Impact** (check if patterns found):
 - Deprecated method calls (`Bus::dispatchNow`, `Redirect::home`, etc.)
-- Contract interface changes
+- Contract interface changes (`touch`, `dispatchAfterResponse`, `eventStream`, `markEmailAsUnverified`)
+- `$event->exceptionOccurred` → `$event->exception` in `JobAttempted` (12→13)
+- `$event->connection` → `$event->connectionName` on `QueueBusy` (12→13)
+- Pagination view name changes (`pagination::default` → `pagination::bootstrap-3`) (12→13)
 - Configuration file updates
 
 ### 4. Update Dependencies
@@ -113,4 +120,16 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 // After (if you need UUIDv4 behavior)
 use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids as HasUuids;
+```
+
+### Request Forgery Protection (12→13)
+
+```php
+// Before
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+->withoutMiddleware([VerifyCsrfToken::class]);
+
+// After
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+->withoutMiddleware([PreventRequestForgery::class]);
 ```
